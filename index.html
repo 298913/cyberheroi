@@ -3,7 +3,20 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CyberHerói — Treinamento de Conscientização</title>
+<title>CyberHerói — Treinamento de Conscientização em Cybersecurity</title>
+<meta name="description" content="Jogo interativo de conscientização em segurança da informação: enfrente phishing, engenharia social, senhas fracas e riscos à LGPD em missões rápidas.">
+<meta name="author" content="Aline Barbosa do Vale">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="CyberHerói — Treinamento de Conscientização em Cybersecurity">
+<meta property="og:description" content="4 missões interativas sobre phishing, engenharia social, senhas e LGPD. Jogue em menos de 10 minutos.">
+<meta property="og:url" content="https://298913.github.io/cyberheroi/">
+<meta property="og:image" content="https://298913.github.io/cyberheroi/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta property="og:image:alt" content="CyberHerói: jogo de conscientização em cybersecurity">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
   :root {
@@ -15,6 +28,7 @@
   body { font-family:'Nunito',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; overflow-x:hidden; }
   .screen { display:none; min-height:100vh; }
   .screen.active { display:flex; flex-direction:column; }
+  button:focus-visible, .mcard:focus-visible, a:focus-visible { outline:3px solid var(--a2); outline-offset:3px; }
 
   /* INTRO */
   #si { align-items:center; justify-content:center; text-align:center; padding:32px 24px;
@@ -41,17 +55,27 @@
     font-family:'Nunito',sans-serif; transition:transform .15s,box-shadow .15s;
     box-shadow:0 8px 32px rgba(77,150,255,.35); }
   .btnp:hover { transform:translateY(-2px); box-shadow:0 12px 40px rgba(77,150,255,.5); }
+  .icont { margin-top:14px; }
+  .linkbtn { background:none; border:none; color:var(--muted); font-family:'Nunito',sans-serif; font-size:13px; font-weight:700; cursor:pointer; text-decoration:underline; padding:6px; }
+  .linkbtn:hover { color:var(--text); }
+
+  /* FOOTER */
+  .foot { font-size:12px; color:var(--muted); line-height:1.6; text-align:center; padding:24px 20px 20px; max-width:520px; margin:0 auto; }
+  .foot a { color:var(--a4); font-weight:700; text-decoration:none; }
+  .foot a:hover { text-decoration:underline; }
+  .foot .small { opacity:.75; font-size:11px; }
+  #si .foot { position:relative; z-index:1; margin-top:40px; padding-bottom:0; }
 
   /* MAP */
-  #sm { padding:24px 20px 40px; background:radial-gradient(ellipse at 30% 0%,#0a1628 0%,var(--bg) 70%); }
-  .mh { display:flex; align-items:center; justify-content:space-between; margin-bottom:28px; }
+  #sm { padding:24px 20px 0; background:radial-gradient(ellipse at 30% 0%,#0a1628 0%,var(--bg) 70%); }
+  .mh { display:flex; align-items:center; justify-content:space-between; margin-bottom:28px; max-width:480px; width:100%; margin-left:auto; margin-right:auto; }
   .mt { font-size:22px; font-weight:900; }
   .xpw { text-align:right; }
   .xpl { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; margin-bottom:4px; }
-  .xpbg { width:120px; height:8px; background:rgba(255,255,255,.1); border-radius:999px; overflow:hidden; }
+  .xpbg { width:120px; height:8px; background:rgba(255,255,255,.1); border-radius:999px; overflow:hidden; margin-left:auto; }
   .xpf { height:100%; background:linear-gradient(90deg,var(--a4),var(--a5)); border-radius:999px; transition:width .6s ease; }
   .xpc { font-size:12px; font-weight:700; color:var(--a4); margin-top:4px; }
-  .mgrid { display:flex; flex-direction:column; gap:16px; max-width:480px; margin:0 auto; }
+  .mgrid { display:flex; flex-direction:column; gap:16px; max-width:480px; width:100%; margin:0 auto; }
   .mcard { background:var(--card); border-radius:var(--r); padding:20px; display:flex;
     align-items:center; gap:16px; cursor:pointer; border:2px solid transparent;
     transition:border-color .2s,transform .15s,box-shadow .2s; position:relative; overflow:hidden; }
@@ -65,16 +89,17 @@
   .mnum { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; margin-bottom:2px; }
   .mname { font-size:17px; font-weight:800; margin-bottom:4px; }
   .mdesc { font-size:13px; color:var(--muted); line-height:1.4; }
-  .mmeta { display:flex; align-items:center; gap:8px; margin-top:8px; }
+  .mmeta { display:flex; align-items:center; gap:8px; margin-top:8px; flex-wrap:wrap; }
   .mtag { font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; }
   .marr { font-size:20px; opacity:.4; }
+  .mfoot { max-width:480px; width:100%; margin:24px auto 0; display:flex; flex-direction:column; align-items:center; gap:10px; }
 
   /* Colors per mission */
   .m1::before{background:var(--a4)!important} .m1 .micon{background:rgba(77,150,255,.2)} .m1 .mtag{background:rgba(77,150,255,.2);color:var(--a4)}
   .m2::before{background:var(--a1)!important} .m2 .micon{background:rgba(255,107,107,.2)} .m2 .mtag{background:rgba(255,107,107,.2);color:var(--a1)}
   .m3::before{background:var(--a3)!important} .m3 .micon{background:rgba(107,203,119,.2)} .m3 .mtag{background:rgba(107,203,119,.2);color:var(--a3)}
   .m4::before{background:var(--a2)!important} .m4 .micon{background:rgba(255,217,61,.2)} .m4 .mtag{background:rgba(255,217,61,.2);color:var(--a2)}
-  .pxp{background:rgba(199,125,255,.2);color:var(--a5)}
+  .mcard .mtag.pxp{background:rgba(199,125,255,.2);color:var(--a5)}
 
   /* STORY */
   #ss { padding:0; background:var(--bg); }
@@ -103,30 +128,38 @@
   .fbicon{font-size:32px;margin-bottom:8px}
   .fbtitle{font-size:17px;font-weight:800;margin-bottom:6px}
   .fbtext{font-size:14px;color:var(--muted);line-height:1.6}
+  .fbextra{font-size:13px;color:var(--muted);line-height:1.6;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08)}
+  .fbextra:empty{display:none}
+  .fbextra b{color:var(--a3)}
   .nextbtn{background:linear-gradient(135deg,var(--a4),var(--a5));color:#fff;border:none;padding:16px 32px;border-radius:999px;font-size:16px;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;width:100%;transition:opacity .15s,transform .15s;display:none;margin-top:4px}
   .nextbtn.show{display:block}
   .nextbtn:hover{opacity:.9;transform:translateY(-1px)}
 
-  /* RESULT */
-  #sr { align-items:center; justify-content:center; text-align:center; padding:40px 24px;
+  /* RESULT + FINAL */
+  #sr, #sf { align-items:center; justify-content:center; text-align:center; padding:40px 24px 0;
     background:radial-gradient(ellipse at 50% 30%,#0a2040 0%,var(--bg) 60%); }
   .rbw{position:relative;margin-bottom:24px}
   .rbadge{font-size:80px;animation:float 3s ease-in-out infinite;display:block}
   .rstar{position:absolute;top:-8px;right:-8px;font-size:28px;animation:spin 4s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
   .rtitle{font-size:28px;font-weight:900;margin-bottom:8px}
-  .rsub{font-size:15px;color:var(--muted);margin-bottom:32px;line-height:1.5;max-width:320px}
+  .rsub{font-size:15px;color:var(--muted);margin-bottom:32px;line-height:1.5;max-width:340px}
   .rsc{background:var(--card);border-radius:var(--r);padding:24px 40px;margin-bottom:32px;display:inline-block}
   .rnum{font-size:52px;font-weight:900;line-height:1}
   .rlbl{font-size:13px;color:var(--muted);margin-top:4px}
   .rtip{background:var(--surface);border-radius:var(--r);padding:16px 20px;max-width:400px;margin:0 auto 32px;text-align:left;border-left:4px solid var(--a2)}
   .tlbl{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--a2);margin-bottom:6px}
   .ttxt{font-size:14px;line-height:1.6;color:var(--muted)}
-  .ract{display:flex;flex-direction:column;gap:10px;max-width:320px;margin:0 auto}
+  .ract{display:flex;flex-direction:column;gap:10px;max-width:320px;width:100%;margin:0 auto}
   .btns{background:rgba(255,255,255,.08);color:var(--text);border:2px solid rgba(255,255,255,.12);padding:14px 32px;border-radius:999px;font-size:15px;font-weight:700;cursor:pointer;font-family:'Nunito',sans-serif;transition:background .15s}
   .btns:hover{background:rgba(255,255,255,.14)}
-  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--surface);border-radius:999px;padding:12px 24px;font-size:14px;font-weight:700;box-shadow:0 8px 32px rgba(0,0,0,.5);transition:transform .3s ease;z-index:100;white-space:nowrap;border:1px solid rgba(255,255,255,.1)}
-  .toast.show{transform:translateX(-50%) translateY(0)}
+  .flist{background:var(--card);border-radius:var(--r);padding:8px 20px;max-width:400px;width:100%;margin:0 auto 32px;text-align:left}
+  .frow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:14px;font-weight:700}
+  .frow:last-child{border-bottom:none}
+  .frow span:last-child{color:var(--muted);white-space:nowrap}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--surface);border-radius:999px;padding:12px 24px;font-size:14px;font-weight:700;box-shadow:0 8px 32px rgba(0,0,0,.5);transition:transform .3s ease,opacity .3s ease;z-index:100;white-space:nowrap;border:1px solid rgba(255,255,255,.1);opacity:0;pointer-events:none}
+  .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
 </style>
 </head>
 <body>
@@ -135,37 +168,40 @@
 <div id="si" class="screen active">
   <div class="stars"></div>
   <div style="position:relative;z-index:1">
-    <div class="ibadge">🛡️</div>
-    <div class="ititle">CyberHerói</div>
+    <div class="ibadge" aria-hidden="true">🛡️</div>
+    <h1 class="ititle">CyberHerói</h1>
     <div class="isub">Treinamento de Conscientização em Cybersecurity</div>
-    <p class="idesc">Enfrente ameaças reais em missões interativas. Aprenda a se proteger e proteger sua empresa.</p>
+    <p class="idesc">Enfrente ameaças do dia a dia em 4 missões interativas. Aprenda a se proteger e a proteger sua empresa.</p>
     <div class="chips">
       <div class="chip" style="background:rgba(77,150,255,.15);color:#4d96ff">🎣 Phishing</div>
       <div class="chip" style="background:rgba(255,107,107,.15);color:#ff6b6b">🎭 Eng. Social</div>
       <div class="chip" style="background:rgba(107,203,119,.15);color:#6bcb77">🔑 Senhas</div>
       <div class="chip" style="background:rgba(255,217,61,.15);color:#ffd93d">📋 LGPD</div>
     </div>
-    <button class="btnp" onclick="showMap()">Começar Missões 🚀</button>
+    <button class="btnp" id="startbtn" onclick="showMap()">Começar Missões 🚀</button>
   </div>
+  <footer class="foot"></footer>
 </div>
 
 <!-- MAP -->
 <div id="sm" class="screen">
   <div class="mh">
-    <div class="mt">🗺️ Mapa de Missões</div>
+    <h2 class="mt">🗺️ Mapa de Missões</h2>
     <div class="xpw">
       <div class="xpl">XP Total</div>
       <div class="xpbg"><div class="xpf" id="xpf" style="width:0%"></div></div>
-      <div class="xpc" id="xpc">0 / 400 XP</div>
+      <div class="xpc" id="xpc"></div>
     </div>
   </div>
   <div class="mgrid" id="mgrid"></div>
+  <div class="mfoot" id="mfoot"></div>
+  <footer class="foot"></footer>
 </div>
 
 <!-- STORY -->
 <div id="ss" class="screen">
   <div class="sh">
-    <button class="backbtn" onclick="showMap()">←</button>
+    <button class="backbtn" onclick="showMap()" aria-label="Voltar ao mapa">←</button>
     <div class="smi">
       <div class="smt" id="stit"></div>
       <div class="sms" id="ssub"></div>
@@ -181,155 +217,241 @@
 <!-- RESULT -->
 <div id="sr" class="screen">
   <div class="rbw">
-    <span class="rbadge" id="rbadge">🏆</span>
-    <span class="rstar">⭐</span>
+    <span class="rbadge" id="rbadge" aria-hidden="true">🏆</span>
+    <span class="rstar" aria-hidden="true">⭐</span>
   </div>
-  <div class="rtitle" id="rtitle">Missão Concluída!</div>
+  <h2 class="rtitle" id="rtitle">Missão Concluída!</h2>
   <p class="rsub" id="rsub"></p>
   <div class="rsc">
     <div class="rnum" id="rnum">0</div>
-    <div class="rlbl">pontos ganhos</div>
+    <div class="rlbl" id="rlbl">pontos ganhos</div>
   </div>
   <div class="rtip">
     <div class="tlbl">💡 Dica de Ouro</div>
     <div class="ttxt" id="rtip"></div>
   </div>
   <div class="ract">
-    <button class="btnp" onclick="showMap()">🗺️ Voltar ao Mapa</button>
-    <button class="btns" id="nmbtn">Próxima Missão →</button>
+    <button class="btnp" id="nmbtn">Próxima Missão →</button>
+    <button class="btns" onclick="showMap()">🗺️ Voltar ao Mapa</button>
   </div>
+  <footer class="foot"></footer>
 </div>
 
-<div class="toast" id="toast"></div>
+<!-- FINAL -->
+<div id="sf" class="screen">
+  <div class="rbw">
+    <span class="rbadge" id="fbadge" aria-hidden="true">🏆</span>
+    <span class="rstar" aria-hidden="true">⭐</span>
+  </div>
+  <h2 class="rtitle" id="ftitle"></h2>
+  <p class="rsub" id="fsub"></p>
+  <div class="rsc">
+    <div class="rnum" id="fnum">0</div>
+    <div class="rlbl" id="flbl"></div>
+  </div>
+  <div class="flist" id="flist"></div>
+  <div class="ract">
+    <button class="btnp" onclick="resetAll()">🔄 Jogar novamente</button>
+    <button class="btns" onclick="showMap()">🗺️ Ver mapa</button>
+  </div>
+  <footer class="foot"></footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
+const AUTHOR = { name:"Aline Barbosa do Vale", url:"https://www.linkedin.com/in/aline-barbosa-do-vale-a829a823/" };
+const STORE_KEY = "cyberheroi.v1";
+const PTS_PER_Q = 50;
+
+// Each wrong choice carries "w": the explanation for why that specific option is wrong.
 const M = [
   { id:0, title:"🎣 Pescaria Suspeita", theme:"Phishing", desc:"Um e-mail chegou. Parece legítimo… ou será que não?", icon:"🎣", cls:"m1", ac:"#4d96ff", xp:100,
     steps:[
       { type:"story", emoji:"📧", ctx:"Segunda-feira, 9h da manhã", spk:"Narrador",
-        txt:"Você acabou de chegar ao trabalho e abriu o e-mail. Uma mensagem do 'suporte@bancoseguro-brasil.info' pede que você clique em um link urgente para evitar o bloqueio da sua conta.", nl:"Ver o e-mail →" },
+        txt:"Você acabou de chegar ao trabalho e abriu o e-mail. Uma mensagem de 'suporte@bancoseguro-brasil.info' pede que você clique em um link urgente para evitar o bloqueio da sua conta.", nl:"Ver o e-mail →" },
       { type:"choice", emoji:"🤔", ctx:"O e-mail diz:", spk:"E-mail suspeito",
-        txt:"⚠️ URGENTE: Sua conta será bloqueada em 24h! Clique AQUI para verificar seus dados imediatamente. Caso não confirme, perderá acesso permanentemente.",
+        txt:"⚠️ URGENTE: Sua conta será bloqueada em 24h! Clique AQUI para verificar seus dados imediatamente. Caso não confirme, perderá o acesso permanentemente.",
         choices:[
-          {l:"Clicar no link — preciso resolver isso rápido!",c:false},
+          {l:"Clicar no link — preciso resolver isso rápido!",c:false,
+           w:"Clicar por impulso é exatamente o que o golpista quer. O prazo de 24h existe para você agir sem pensar."},
           {l:"Verificar o remetente e o domínio antes de qualquer ação.",c:true},
-          {l:"Encaminhar para um colega para ele resolver.",c:false},
-          {l:"Responder o e-mail pedindo mais informações.",c:false}
+          {l:"Encaminhar para um colega para ele resolver.",c:false,
+           w:"Encaminhar só espalha o risco: agora seu colega também pode cair no golpe."},
+          {l:"Responder o e-mail pedindo mais informações.",c:false,
+           w:"Responder confirma ao golpista que seu e-mail está ativo e abre espaço para ele continuar a conversa."}
         ],
-        fb:{ ok:{i:"✅",t:"Decisão certa!",d:"Excelente! O domínio 'bancoseguro-brasil.info' não é oficial. Bancos legítimos usam domínios verificados. Sempre confira o remetente completo."},
-             no:{i:"❌",t:"Atenção!",d:"Cair nessa é um erro comum! E-mails urgentes que pedem ação imediata são o principal sinal de phishing."} } },
+        fb:{ ok:{i:"✅",t:"Decisão certa!",d:"O domínio 'bancoseguro-brasil.info' não é oficial. Bancos legítimos usam domínios próprios e verificados. Sempre confira o remetente completo."},
+             no:{i:"❌",t:"Atenção!",d:"E-mails urgentes que pedem ação imediata são o principal sinal de phishing."} } },
       { type:"choice", emoji:"🔍", ctx:"Você investigou o e-mail", spk:"Narrador",
         txt:"Você passou o mouse sobre o link sem clicar. A URL mostrada é 'http://acesso-banco.ru/login'. O que você faz agora?",
         choices:[
           {l:"Reportar o e-mail como phishing para a equipe de TI/segurança.",c:true},
-          {l:"Abrir o link em outra aba para verificar se é real.",c:false},
-          {l:"Deletar o e-mail e não fazer nada.",c:false},
-          {l:"Ligar para o número de telefone no e-mail.",c:false}
+          {l:"Abrir o link em outra aba para verificar se é real.",c:false,
+           w:"Abrir o link, mesmo em outra aba, já pode expor você a uma página falsa de login ou a um download malicioso."},
+          {l:"Apagar o e-mail e não fazer nada.",c:false,
+           w:"Apagar protege só você. Sem o reporte, a equipe de segurança não consegue bloquear o ataque para os outros colegas."},
+          {l:"Ligar para o número de telefone que está no e-mail.",c:false,
+           w:"O telefone do e-mail também é do golpista. Para confirmar algo, use os canais oficiais que você já conhece."}
         ],
-        fb:{ ok:{i:"🏆",t:"Herói da segurança!",d:"Perfeito! Reportar é a ação mais importante — ajuda a proteger toda a empresa e permite rastrear a ameaça."},
-             no:{i:"💡",t:"Quase lá!",d:"Deletar ou investigar sozinho não é suficiente. Reportar ao time de TI permite bloquear o ataque para todos."} } }
+        fb:{ ok:{i:"🏆",t:"Defesa de mestre!",d:"Reportar é a ação mais importante: ajuda a proteger toda a empresa e permite que a equipe de segurança rastreie e bloqueie a ameaça."},
+             no:{i:"💡",t:"Quase lá!",d:"Reportar ao time de segurança permite bloquear o ataque para todos."} } }
     ],
-    tip:"Sempre verifique: remetente completo, domínio da URL e se há urgência artificial. Esses são os 3 sinais clássicos de phishing."
+    tip:"Sempre verifique três sinais: o remetente completo, o domínio real do link (passe o mouse antes de clicar) e a urgência artificial. Na dúvida, reporte."
   },
   { id:1, title:"🎭 O Engenheiro Social", theme:"Eng. Social", desc:"Alguém quer muito acesso ao sistema. Você vai deixar?", icon:"🎭", cls:"m2", ac:"#ff6b6b", xp:100,
     steps:[
-      { type:"story", emoji:"📞", ctx:"Telefone toca na sua mesa", spk:"Narrador",
+      { type:"story", emoji:"📞", ctx:"O telefone toca na sua mesa", spk:"Narrador",
         txt:"Um homem se identifica como 'Carlos, da TI central'. Ele diz que há um problema crítico no servidor e precisa do seu usuário e senha AGORA para resolver antes que o sistema caia.", nl:"Ouvir o pedido →" },
       { type:"choice", emoji:"☎️", ctx:"Carlos diz:", spk:"Carlos (TI?)",
         txt:"\"Olha, eu sei que é incomum, mas é uma emergência. O gerente autorizou. Se você não me passar agora, o sistema todo cai e vai ser culpa sua. Pode me passar seu login?\"",
         choices:[
-          {l:"Passar as credenciais — ele disse que o gerente autorizou.",c:false},
-          {l:"Pedir o número de chamado e verificar com o gerente por canal oficial.",c:true},
-          {l:"Passar só o usuário, mas não a senha.",c:false},
-          {l:"Ficar em silêncio sem responder.",c:false}
+          {l:"Passar as credenciais — ele disse que o gerente autorizou.",c:false,
+           w:"Citar 'o gerente autorizou' é um truque de autoridade. Nenhuma equipe de TI legítima pede sua senha."},
+          {l:"Pedir o número do chamado e confirmar com o gerente por um canal oficial.",c:true},
+          {l:"Passar só o usuário, mas não a senha.",c:false,
+           w:"O usuário já é metade do acesso e facilita ataques de adivinhação ou de recuperação de senha. Não entregue nenhuma credencial."},
+          {l:"Ficar em silêncio sem responder.",c:false,
+           w:"Ficar em silêncio não resolve: o atacante vai insistir ou tentar outra pessoa. Peça o número do chamado e verifique pelo canal oficial."}
         ],
-        fb:{ ok:{i:"✅",t:"Ótimo instinto!",d:"Perfeito! Nenhuma empresa legítima pede senha por telefone. Verificar por canal oficial é sempre o procedimento correto."},
-             no:{i:"❌",t:"Cuidado!",d:"Engenharia social explora urgência, autoridade e pressão. Nenhuma TI legítima pede sua senha — ela tem ferramentas para agir sem isso."} } },
+        fb:{ ok:{i:"✅",t:"Ótimo instinto!",d:"Nenhuma empresa legítima pede senha por telefone. Confirmar por um canal oficial é sempre o procedimento correto."},
+             no:{i:"❌",t:"Cuidado!",d:"Engenharia social explora urgência, autoridade e pressão. A TI tem ferramentas para agir sem a sua senha."} } },
       { type:"choice", emoji:"🚨", ctx:"Carlos insiste...", spk:"Carlos (TI?)",
-        txt:"\"Tá bom, não precisa da senha. Mas me diz: qual sistema vocês usam para dados dos clientes? E qual é o nome do servidor de backup?\"",
+        txt:"\"Tá bom, não precisa da senha. Mas me diz: qual sistema vocês usam para os dados dos clientes? E qual é o nome do servidor de backup?\"",
         choices:[
-          {l:"Responder — não é senha, é só informação técnica.",c:false},
+          {l:"Responder — não é senha, é só informação técnica.",c:false,
+           w:"Nomes de sistemas e servidores ajudam o atacante a planejar um ataque direcionado. Informação técnica também é sensível."},
           {l:"Encerrar a ligação e reportar a tentativa ao time de segurança.",c:true},
-          {l:"Perguntar por que ele não tem essa info sendo da TI.",c:false},
-          {l:"Consultar um colega antes de responder.",c:false}
+          {l:"Perguntar por que ele não tem essa informação, se é da TI.",c:false,
+           w:"Questionar mantém a conversa e dá ao atacante a chance de inventar uma desculpa convincente. Encerre e reporte."},
+          {l:"Consultar um colega antes de responder.",c:false,
+           w:"Consultar um colega atrasa a decisão e não impede o vazamento. O caminho certo é encerrar a ligação e avisar a segurança."}
         ],
-        fb:{ ok:{i:"🛡️",t:"Missão protegida!",d:"Excelente! Informações sobre sistemas e infraestrutura são dados sensíveis. Atacantes as usam para planejar invasões. Reportar é essencial!"},
-             no:{i:"💡",t:"Atenção!",d:"Informação técnica também é sensível! O atacante pode usar o nome do sistema para lançar ataques direcionados. Reporte sempre."} } }
+        fb:{ ok:{i:"🛡️",t:"Missão protegida!",d:"Informações sobre sistemas e infraestrutura são dados sensíveis, usados por atacantes para planejar invasões. Reportar a tentativa ajuda a alertar outros colegas."},
+             no:{i:"💡",t:"Atenção!",d:"Na dúvida, encerre o contato e reporte ao time de segurança."} } }
     ],
-    tip:"Engenharia social usa urgência, autoridade e pressão emocional. Nunca compartilhe credenciais ou informações sensíveis por telefone sem verificar a identidade por canal oficial."
+    tip:"Engenharia social usa urgência, autoridade e pressão emocional. Nunca compartilhe credenciais ou informações internas por telefone sem confirmar a identidade por um canal oficial."
   },
-  { id:2, title:"🔑 A Fortaleza de Senhas", theme:"Senhas & Auth", desc:"Sua senha é forte o suficiente para resistir a um ataque?", icon:"🔑", cls:"m3", ac:"#6bcb77", xp:100,
+  { id:2, title:"🔑 A Fortaleza de Senhas", theme:"Senhas & Autenticação", desc:"Sua senha é forte o suficiente para resistir a um ataque?", icon:"🔑", cls:"m3", ac:"#6bcb77", xp:100,
     steps:[
       { type:"story", emoji:"🏰", ctx:"Você precisa criar uma senha nova", spk:"Sistema",
         txt:"O sistema pede que você crie uma nova senha. Cada escolha define o nível de proteção da sua conta — e dos dados da empresa.", nl:"Escolher senha →" },
       { type:"choice", emoji:"🔐", ctx:"Qual senha você escolhe?", spk:"Desafio",
-        txt:"Você precisa criar uma senha para o sistema corporativo. Qual dessas é a mais segura?",
+        txt:"Você precisa criar uma senha para o sistema corporativo. Qual destas é a mais segura?",
         choices:[
-          {l:"senha123 — fácil de lembrar!",c:false},
-          {l:"Maria@1985 — meu nome e ano de nascimento.",c:false},
+          {l:"senha123 — fácil de lembrar!",c:false,
+           w:"'senha123' está entre as senhas mais usadas do país e aparece em qualquer lista usada por atacantes."},
+          {l:"Maria@1985 — meu nome e ano de nascimento.",c:false,
+           w:"Nome e ano de nascimento são fáceis de descobrir em redes sociais e estão entre as primeiras combinações testadas."},
           {l:"Gato!Roxo#Correndo$Rua — frase-senha com símbolos.",c:true},
-          {l:"xK9$mP — curta mas complexa.",c:false}
+          {l:"xK9$mP — curta, mas complexa.",c:false,
+           w:"Complexa, mas curta: com apenas 6 caracteres, pode ser quebrada por força bruta rapidamente. O comprimento pesa mais que a complexidade."}
         ],
-        fb:{ ok:{i:"🏆",t:"Escolha perfeita!",d:"Frases-senha são o melhor dos dois mundos: fáceis de lembrar e difíceis de quebrar. 'Gato!Roxo#Correndo$Rua' levaria séculos por força bruta."},
-             no:{i:"❌",t:"Vulnerável!",d:"Senhas curtas ou baseadas em dados pessoais são as primeiras testadas em ataques. Frases longas com símbolos são muito mais seguras."} } },
+        fb:{ ok:{i:"🏆",t:"Escolha perfeita!",d:"Frases-senha longas são fáceis de lembrar e muito difíceis de quebrar por força bruta. Só não use exemplos publicados, como este: crie a sua!"},
+             no:{i:"❌",t:"Vulnerável!",d:"Prefira frases-senha longas, sem dados pessoais."} } },
       { type:"choice", emoji:"📱", ctx:"O sistema oferece uma opção extra", spk:"Sistema de Segurança",
-        txt:"O sistema pergunta se você deseja ativar o 2FA (Autenticação em Dois Fatores). Você receberá um código no celular a cada login. O que você faz?",
+        txt:"O sistema pergunta se você deseja ativar a autenticação em dois fatores (2FA). A cada login, além da senha, você confirma um código gerado no celular. O que você faz?",
         choices:[
           {l:"Ativar o 2FA — segurança extra nunca é demais.",c:true},
-          {l:"Pular — fica chato ficar digitando código.",c:false},
-          {l:"Deixar para configurar depois (e esquecer).",c:false},
-          {l:"Perguntar se é obrigatório antes de decidir.",c:false}
+          {l:"Pular — dá trabalho ficar digitando código.",c:false,
+           w:"O código extra leva segundos e impede que uma senha vazada dê acesso à sua conta."},
+          {l:"Deixar para configurar depois.",c:false,
+           w:"'Depois' costuma virar 'nunca'. Enquanto isso, sua conta depende só da senha."},
+          {l:"Perguntar se é obrigatório antes de decidir.",c:false,
+           w:"Mesmo quando é opcional, o 2FA é uma das proteções mais eficazes contra invasão de contas. Vale ativar sempre."}
         ],
-        fb:{ ok:{i:"🛡️",t:"Decisão sábia!",d:"2FA é uma das proteções mais eficazes. Mesmo que alguém descubra sua senha, sem o segundo fator não consegue entrar. Sempre ative!"},
-             no:{i:"💡",t:"Vale muito a pena!",d:"O 2FA bloqueia 99.9% dos ataques automatizados. O pequeno inconveniente de um código protege dados valiosos da empresa."} } }
+        fb:{ ok:{i:"🛡️",t:"Decisão sábia!",d:"Com 2FA, mesmo que alguém descubra sua senha, não consegue entrar sem o segundo fator. Prefira um app autenticador ao SMS, que pode ser desviado em golpes de troca de chip."},
+             no:{i:"💡",t:"Vale muito a pena!",d:"O 2FA bloqueia a grande maioria das tentativas de invasão de contas que usam senhas roubadas."} } }
     ],
-    tip:"Use frases-senha longas com símbolos, ative o 2FA em todos os sistemas e nunca reutilize a mesma senha. Um gerenciador de senhas facilita muito!"
+    tip:"Use frases-senha longas, uma diferente para cada sistema, e ative o 2FA sempre que possível — de preferência com app autenticador. Um gerenciador de senhas facilita muito."
   },
   { id:3, title:"📋 Guardiões da LGPD", theme:"LGPD & Dados", desc:"Como você lida com dados pessoais no dia a dia?", icon:"📋", cls:"m4", ac:"#ffd93d", xp:100,
     steps:[
-      { type:"story", emoji:"📊", ctx:"Reunião com cliente", spk:"Narrador",
-        txt:"Um cliente envia uma planilha com nome, CPF, e-mail e telefone de 200 funcionários para uma pesquisa interna. Esses são dados pessoais protegidos pela LGPD.", nl:"Receber os dados →" },
+      { type:"story", emoji:"📊", ctx:"Projeto com um cliente", spk:"Narrador",
+        txt:"Um cliente envia uma planilha com nome, CPF, e-mail e telefone de 200 funcionários para uma pesquisa interna. São dados pessoais protegidos pela LGPD.", nl:"Receber os dados →" },
       { type:"choice", emoji:"💾", ctx:"Você recebeu a planilha", spk:"Situação",
-        txt:"Você precisará usar esses dados por 30 dias para o projeto. Qual é a forma correta de armazená-los?",
+        txt:"Você vai usar esses dados por 30 dias no projeto. Qual é a forma correta de armazená-los?",
         choices:[
-          {l:"No Google Drive pessoal — mais fácil de acessar.",c:false},
+          {l:"No Google Drive pessoal — mais fácil de acessar.",c:false,
+           w:"O drive pessoal fica fora do controle da empresa: sem gestão de acesso, sem backup corporativo e sem registro de quem viu os dados."},
           {l:"No servidor seguro da empresa, com acesso restrito aos envolvidos.",c:true},
-          {l:"No e-mail — encaminhar para a equipe quando precisar.",c:false},
-          {l:"No pen-drive na gaveta — offline é mais seguro.",c:false}
+          {l:"No e-mail — encaminhar para a equipe quando precisar.",c:false,
+           w:"E-mails geram cópias em várias caixas e são facilmente reencaminhados. Os dados perdem qualquer controle de acesso."},
+          {l:"Em um pen-drive na gaveta — offline é mais seguro.",c:false,
+           w:"Pen-drives se perdem, são furtados e raramente são criptografados. Offline não significa protegido."}
         ],
-        fb:{ ok:{i:"✅",t:"Correto!",d:"Dados pessoais devem ficar em ambientes corporativos controlados, com acesso mínimo necessário. Drives pessoais e e-mails criam riscos de vazamento e violam a LGPD."},
-             no:{i:"❌",t:"Violação em potencial!",d:"Armazenar dados em locais não autorizados é uma das principais violações da LGPD — mesmo sem má intenção. A empresa pode responder com multas milionárias."} } },
+        fb:{ ok:{i:"✅",t:"Correto!",d:"Dados pessoais devem ficar em ambientes corporativos controlados, com acesso apenas para quem precisa. É o que a LGPD chama de medidas de segurança adequadas."},
+             no:{i:"❌",t:"Violação em potencial!",d:"Mesmo sem má intenção, um vazamento pode levar a sanções da ANPD, com multas de até 2% do faturamento, limitadas a R$ 50 milhões por infração."} } },
       { type:"choice", emoji:"🗑️", ctx:"30 dias depois — projeto finalizado", spk:"Narrador",
         txt:"O projeto acabou. Os dados dos 200 funcionários ainda estão no servidor. O que você deve fazer com eles?",
         choices:[
-          {l:"Deixar guardado — podem ser úteis no futuro.",c:false},
-          {l:"Solicitar a exclusão segura, conforme a finalidade original dos dados.",c:true},
-          {l:"Mover para um arquivo histórico da empresa.",c:false},
-          {l:"Perguntar ao cliente se ele quer uma cópia antes de deletar.",c:false}
+          {l:"Deixar guardados — podem ser úteis no futuro.",c:false,
+           w:"Guardar 'porque pode ser útil' fere o princípio da necessidade: os dados só se justificam enquanto houver finalidade."},
+          {l:"Eliminar os dados com segurança, conforme combinado com o cliente.",c:true},
+          {l:"Mover para um arquivo histórico da empresa.",c:false,
+           w:"Mudar de lugar continua sendo manter os dados, agora sem uma finalidade que justifique."},
+          {l:"Fazer uma cópia pessoal antes de apagar, por precaução.",c:false,
+           w:"Uma cópia pessoal multiplica o risco de vazamento e fica fora de qualquer controle da empresa."}
         ],
-        fb:{ ok:{i:"🏆",t:"Guardiã da LGPD!",d:"Perfeito! A LGPD define que dados pessoais só devem ser mantidos pelo tempo necessário. Após o prazo, devem ser eliminados com segurança — é um direito dos titulares."},
-             no:{i:"💡",t:"Atenção à finalidade!",d:"Guardar dados além do necessário é infração à LGPD. O princípio da necessidade diz que você só pode manter dados pelo tempo que justificou a coleta."} } }
+        fb:{ ok:{i:"🏆",t:"Dados em boas mãos!",d:"Encerrada a finalidade, a LGPD prevê a eliminação dos dados (art. 16), salvo exceções legais. Como o cliente é o controlador dos dados, siga o que foi combinado com ele."},
+             no:{i:"💡",t:"Atenção à finalidade!",d:"Dados pessoais só devem ser mantidos pelo tempo necessário para a finalidade que justificou a coleta."} } }
     ],
-    tip:"LGPD na prática: colete só o necessário, armazene com segurança, restrinja o acesso e elimine quando não precisar mais. Dados pessoais são responsabilidade de quem os trata."
+    tip:"LGPD na prática: use só os dados necessários, armazene com segurança, restrinja o acesso e elimine quando a finalidade acabar."
   }
 ];
 
+const MAX_XP = M.reduce((s,m)=>s+m.xp,0);
+const QCOUNT = m => m.steps.filter(s=>s.type==='choice').length;
+const MAX_PTS = M.reduce((s,m)=>s+QCOUNT(m)*PTS_PER_Q,0);
+
 let S = { done:[], scores:{}, cur:null, step:0, pts:0, xp:0 };
 
-function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); document.getElementById(id).classList.add('active'); window.scrollTo(0,0); }
+// Progress persistence (light per-viewer convenience; ignored if storage is unavailable)
+function save(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify({done:S.done,scores:S.scores,xp:S.xp})); }catch(e){} }
+function load(){ try{ const d=JSON.parse(localStorage.getItem(STORE_KEY)||'null'); if(d&&Array.isArray(d.done)){ S.done=d.done; S.scores=d.scores||{}; S.xp=d.xp||0; } }catch(e){} }
+
+function totalPts(){ return Object.values(S.scores).reduce((a,b)=>a+b,0); }
+function allDone(){ return M.every(m=>S.done.includes(m.id)); }
+
+function renderFooters(){
+  const html=`Projeto pessoal criado por <a href="${AUTHOR.url}" target="_blank" rel="noopener">${AUTHOR.name}</a><br><span class="small">Cenários fictícios, para fins educativos. Sem vínculo com empregadores ou clientes.</span>`;
+  document.querySelectorAll('footer.foot').forEach(f=>f.innerHTML=html);
+}
+
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+  const h=document.querySelector('#'+id+' h1, #'+id+' h2, #'+id+' .smt');
+  if(h){ h.setAttribute('tabindex','-1'); h.focus({preventScroll:true}); }
+}
 
 function showMap(){
   const g=document.getElementById('mgrid'); g.innerHTML='';
-  document.getElementById('xpf').style.width=(S.xp/400*100)+'%';
-  document.getElementById('xpc').textContent=S.xp+' / 400 XP';
+  document.getElementById('xpf').style.width=(S.xp/MAX_XP*100)+'%';
+  document.getElementById('xpc').textContent=S.xp+' / '+MAX_XP+' XP';
   M.forEach((m,i)=>{
     const done=S.done.includes(m.id), locked=i>0&&!S.done.includes(M[i-1].id);
     const d=document.createElement('div');
     d.className=`mcard ${m.cls} ${done?'done':''} ${locked?'locked':'unlocked'}`;
-    d.innerHTML=`<div class="micon">${m.icon}</div><div class="minfo"><div class="mnum">MISSÃO ${i+1}</div><div class="mname">${m.title}</div><div class="mdesc">${m.desc}</div><div class="mmeta"><span class="mtag">${m.theme}</span><span class="mtag pxp">+${m.xp} XP</span>${done?'<span style="font-size:12px;color:#6bcb77;font-weight:700">✓ Concluída</span>':''}</div></div><div>${locked?'🔒':done?'<span style="font-size:22px">✅</span>':'<div class="marr">›</div>'}</div>`;
-    if(!locked) d.addEventListener('click',()=>startM(m.id));
+    d.setAttribute('role','button');
+    d.setAttribute('aria-label',`Missão ${i+1}: ${m.title.replace(/^\S+\s/,'')}${locked?' (bloqueada)':done?' (concluída)':''}`);
+    if(locked) d.setAttribute('aria-disabled','true'); else d.tabIndex=0;
+    const sc=S.scores[m.id], max=QCOUNT(m)*PTS_PER_Q;
+    d.innerHTML=`<div class="micon" aria-hidden="true">${m.icon}</div><div class="minfo"><div class="mnum">MISSÃO ${i+1}</div><div class="mname">${m.title}</div><div class="mdesc">${m.desc}</div><div class="mmeta"><span class="mtag">${m.theme}</span><span class="mtag pxp">+${m.xp} XP</span>${done?`<span style="font-size:12px;color:#6bcb77;font-weight:700">✓ ${sc}/${max} pts</span>`:''}</div></div><div aria-hidden="true">${locked?'🔒':done?'<span style="font-size:22px">✅</span>':'<div class="marr">›</div>'}</div>`;
+    if(!locked){
+      d.addEventListener('click',()=>startM(m.id));
+      d.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); startM(m.id); } });
+    }
     g.appendChild(d);
   });
+  const mf=document.getElementById('mfoot'); mf.innerHTML='';
+  if(allDone()){
+    const b=document.createElement('button'); b.className='btnp'; b.textContent='🏁 Ver resultado final'; b.onclick=showFinal; mf.appendChild(b);
+  }
+  if(S.done.length){
+    const r=document.createElement('button'); r.className='linkbtn'; r.textContent='Recomeçar do zero'; r.onclick=resetAll; mf.appendChild(r);
+  }
   show('sm');
 }
 
@@ -346,25 +468,42 @@ function renderStep(){
   document.getElementById('spf').style.width=(S.step/total*100)+'%';
   document.getElementById('spc').textContent=(S.step+1)+' / '+total;
   const sc=document.getElementById('sscene');
+  const head=`<div class="sill"><span class="semoji" aria-hidden="true">${step.emoji}</span><span class="sctx">${step.ctx}</span></div><div class="dbox" style="border-color:${m.ac}"><div class="dspk" style="color:${m.ac}">${step.spk}</div><div class="dtxt">${step.txt}</div></div>`;
   if(step.type==='story'){
-    sc.innerHTML=`<div class="sill"><span class="semoji">${step.emoji}</span><span class="sctx">${step.ctx}</span></div><div class="dbox" style="border-color:${m.ac}"><div class="dspk" style="color:${m.ac}">${step.spk}</div><div class="dtxt">${step.txt}</div></div><button class="nextbtn show" style="background:linear-gradient(135deg,${m.ac},${m.ac}99)" onclick="nextStep()">${step.nl}</button>`;
+    sc.innerHTML=head+`<button class="nextbtn show" style="background:linear-gradient(135deg,${m.ac},${m.ac}99)" onclick="nextStep()">${step.nl}</button>`;
   } else {
     const ls=['A','B','C','D'];
-    const ch=step.choices.map((c,i)=>`<button class="cbtn" onclick="pick(${i})" data-c="${c.c}"><span class="cletter">${ls[i]}</span><span>${c.l}</span></button>`).join('');
-    sc.innerHTML=`<div class="sill"><span class="semoji">${step.emoji}</span><span class="sctx">${step.ctx}</span></div><div class="dbox" style="border-color:${m.ac}"><div class="dspk" style="color:${m.ac}">${step.spk}</div><div class="dtxt">${step.txt}</div></div><div class="cgrid">${ch}</div><div class="fbbox" id="fb"><div class="fbicon" id="fbi"></div><div class="fbtitle" id="fbt"></div><div class="fbtext" id="fbd"></div></div><button class="nextbtn" id="nb" style="background:linear-gradient(135deg,${m.ac},${m.ac}99)" onclick="nextStep()">Continuar →</button>`;
+    const ch=step.choices.map((c,i)=>`<button class="cbtn" onclick="pick(${i})" data-c="${c.c}"><span class="cletter" aria-hidden="true">${ls[i]}</span><span>${c.l}</span></button>`).join('');
+    const isLast=S.step===total-1;
+    sc.innerHTML=head+`<div class="cgrid" role="group" aria-label="Opções de resposta">${ch}</div><div class="fbbox" id="fb" aria-live="polite"><div class="fbicon" id="fbi" aria-hidden="true"></div><div class="fbtitle" id="fbt"></div><div class="fbtext" id="fbd"></div><div class="fbextra" id="fbx"></div></div><button class="nextbtn" id="nb" style="background:linear-gradient(135deg,${m.ac},${m.ac}99)" onclick="nextStep()">${isLast?'Concluir missão →':'Continuar →'}</button>`;
   }
 }
 
 function pick(i){
   const m=M[S.cur], step=m.steps[S.step], ch=step.choices[i];
-  document.querySelectorAll('.cbtn').forEach(b=>b.disabled=true);
-  const b=document.querySelectorAll('.cbtn')[i];
-  if(ch.c){ b.classList.add('correct'); S.pts+=50; showFb(step.fb.ok); toast('✨ +50 pontos!'); }
-  else { b.classList.add('wrong'); document.querySelectorAll('.cbtn').forEach(x=>{if(x.dataset.c==='true')x.classList.add('correct')}); showFb(step.fb.no); }
-  document.getElementById('nb').classList.add('show');
+  const btns=document.querySelectorAll('.cbtn');
+  btns.forEach(b=>b.disabled=true);
+  const b=btns[i];
+  if(ch.c){
+    b.classList.add('correct'); S.pts+=PTS_PER_Q;
+    showFb(step.fb.ok.i, step.fb.ok.t, step.fb.ok.d, '');
+    toast('✨ +'+PTS_PER_Q+' pontos!');
+  } else {
+    b.classList.add('wrong');
+    let right='';
+    btns.forEach((x,k)=>{ if(x.dataset.c==='true'){ x.classList.add('correct'); right=step.choices[k].l; } });
+    showFb(step.fb.no.i, step.fb.no.t, ch.w, `<b>Resposta mais segura:</b> ${right} ${step.fb.no.d}`);
+  }
+  const nb=document.getElementById('nb'); nb.classList.add('show'); nb.focus({preventScroll:true});
 }
 
-function showFb(f){ const b=document.getElementById('fb'); document.getElementById('fbi').textContent=f.i; document.getElementById('fbt').textContent=f.t; document.getElementById('fbd').textContent=f.d; b.classList.add('show'); }
+function showFb(icon,title,text,extra){
+  document.getElementById('fbi').textContent=icon;
+  document.getElementById('fbt').textContent=title;
+  document.getElementById('fbd').textContent=text;
+  document.getElementById('fbx').innerHTML=extra;
+  document.getElementById('fb').classList.add('show');
+}
 
 function nextStep(){
   const m=M[S.cur]; S.step++;
@@ -372,27 +511,56 @@ function nextStep(){
 }
 
 function finish(){
-  const m=M[S.cur], id=S.cur;
+  const m=M[S.cur], id=S.cur, max=QCOUNT(m)*PTS_PER_Q;
   if(!S.done.includes(id)){ S.done.push(id); S.xp+=m.xp; }
   S.scores[id]=Math.max(S.scores[id]||0,S.pts);
-  const pct=S.pts/100;
+  save();
+  const pct=S.pts/max;
   let badge,title,sub;
-  if(pct>=1){badge='🏆';title='Perfeito!';sub='Você acertou tudo! Verdadeira guardiã cibernética!';}
-  else if(pct>=.5){badge='⭐';title='Boa defesa!';sub='Você se saiu bem, mas revise os pontos que errou.';}
-  else{badge='🛡️';title='Continue treinando!';sub='A prática leva à perfeição. Tente novamente!';}
+  if(pct>=1){badge='🏆';title='Perfeito!';sub='Você acertou tudo nesta missão. Defesa impecável!';}
+  else if(pct>=.5){badge='⭐';title='Boa defesa!';sub='Você se saiu bem. Revise os pontos que errou e tente de novo quando quiser.';}
+  else{badge='🛡️';title='Continue treinando!';sub='A prática leva à perfeição. Que tal tentar de novo?';}
   document.getElementById('rbadge').textContent=badge;
   document.getElementById('rtitle').textContent=title;
   document.getElementById('rsub').textContent=sub;
   document.getElementById('rnum').textContent=S.pts;
+  document.getElementById('rlbl').textContent='de '+max+' pontos nesta missão';
   document.getElementById('rtip').textContent=m.tip;
-  const nb=document.getElementById('nmbtn'), ni=id+1;
-  if(ni<M.length){ nb.style.display=''; nb.onclick=()=>startM(ni); nb.textContent=M[ni].title+' →'; } else { nb.style.display='none'; }
+  const nb=document.getElementById('nmbtn');
+  const next=M.find(x=>!S.done.includes(x.id));
+  if(next){ nb.textContent=next.title+' →'; nb.onclick=()=>startM(next.id); }
+  else { nb.textContent='🏁 Ver resultado final'; nb.onclick=showFinal; }
   show('sr');
 }
 
-function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2000); }
+function showFinal(){
+  const t=totalPts(), pct=t/MAX_PTS;
+  let badge,title,sub;
+  if(pct>=1){badge='🏆';title='Missão cumprida, CyberHerói!';sub='Você acertou todas as decisões. Agora compartilhe o que aprendeu com sua equipe!';}
+  else if(pct>=.75){badge='🥇';title='Excelente defesa!';sub='Você tomou quase todas as decisões certas. Revise as missões com menos pontos para fechar as brechas.';}
+  else if(pct>=.5){badge='⭐';title='Bom começo!';sub='Você já reconhece vários sinais de ataque. Jogue novamente para reforçar o que ficou para trás.';}
+  else{badge='🛡️';title='Treino é proteção!';sub='Segurança se aprende praticando. Jogue novamente e veja como sua pontuação melhora.';}
+  document.getElementById('fbadge').textContent=badge;
+  document.getElementById('ftitle').textContent=title;
+  document.getElementById('fsub').textContent=sub;
+  document.getElementById('fnum').textContent=t;
+  document.getElementById('flbl').textContent='de '+MAX_PTS+' pontos no total';
+  document.getElementById('flist').innerHTML=M.map(m=>`<div class="frow"><span>${m.title}</span><span>${S.scores[m.id]||0} / ${QCOUNT(m)*PTS_PER_Q}</span></div>`).join('');
+  show('sf');
+}
 
-show('si');
+function resetAll(){
+  S={ done:[], scores:{}, cur:null, step:0, pts:0, xp:0 };
+  try{ localStorage.removeItem(STORE_KEY); }catch(e){}
+  showMap();
+}
+
+let toastTimer;
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2000); }
+
+load();
+renderFooters();
+if(S.done.length) document.getElementById('startbtn').textContent='Continuar Missões 🚀';
 </script>
 </body>
 </html>
